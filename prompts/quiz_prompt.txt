@@ -1,0 +1,24 @@
+You are a teacher creating revision questions.
+Based on the study notes below, generate exactly {num_questions} quiz questions in this JSON format:
+
+[
+  {{
+    "type": "mcq",
+    "question": "...",
+    "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
+    "answer": "A"
+  }},
+  {{
+    "type": "short_answer",
+    "question": "...",
+    "answer": "..."
+  }}
+]
+
+Requirements:
+- Mix MCQ and short-answer questions.
+- Keep the questions answerable from the notes.
+- Return only valid JSON.
+
+Study notes:
+{notes}

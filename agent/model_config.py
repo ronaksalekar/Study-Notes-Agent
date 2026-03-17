@@ -7,9 +7,11 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite"
+DEFAULT_GEMINI_RETRIES = 1
 QUOTA_RETRY_DELAY_PATTERN = re.compile(r"Please retry in ([0-9.]+)s", re.IGNORECASE)
 QUOTA_LIMIT_PATTERN = re.compile(r"limit:\s*([0-9]+)", re.IGNORECASE)
 QUOTA_MODEL_PATTERN = re.compile(r"model:\s*([a-zA-Z0-9._-]+)", re.IGNORECASE)
+NOT_FOUND_MODEL_PATTERN = re.compile(r"models/([a-zA-Z0-9._-]+)", re.IGNORECASE)
 
 
 def get_gemini_api_key() -> str | None:
@@ -22,7 +24,12 @@ def get_gemini_model_name(model_env_var: str | None = None) -> str:
     return os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)
 
 
-def build_gemini_chat_model(model_env_var: str, temperature: float) -> ChatGoogleGenerativeAI:
+def build_gemini_chat_model(
+    model_env_var: str,
+    temperature: float,
+    max_tokens: int | None = None,
+    retries: int = DEFAULT_GEMINI_RETRIES,
+) -> ChatGoogleGenerativeAI:
     model_name = get_gemini_model_name(model_env_var)
     api_key = get_gemini_api_key()
     if not api_key:
@@ -33,6 +40,8 @@ def build_gemini_chat_model(model_env_var: str, temperature: float) -> ChatGoogl
     return ChatGoogleGenerativeAI(
         model=model_name,
         temperature=temperature,
+        max_tokens=max_tokens,
+        retries=retries,
         google_api_key=api_key,
     )
 
@@ -57,5 +66,20 @@ def parse_gemini_quota_error(error: Exception) -> dict[str, str | int | float | 
     return {
         "retry_after": retry_after,
         "daily_limit": daily_limit,
+        "model_name": model_name,
+    }
+
+
+def is_gemini_model_not_found_error(error: Exception) -> bool:
+    message = str(error).lower()
+    return "404" in message and "not found" in message and "model" in message
+
+
+def parse_gemini_model_not_found_error(error: Exception) -> dict[str, str | None]:
+    message = str(error)
+    model_match = NOT_FOUND_MODEL_PATTERN.search(message)
+    model_name = model_match.group(1) if model_match else None
+
+    return {
         "model_name": model_name,
     }

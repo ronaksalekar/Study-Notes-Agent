@@ -1,41 +1,30 @@
-You are an expert study assistant and revision teacher.
-You are given lecture material and must produce study notes and a quiz in one response.
+You are a study assistant and quiz maker.
+Use the lecture material to create concise study notes and a short quiz in one response.
 
 Requirements:
-- Cover the full source without inventing facts.
-- Keep the notes concise, student-friendly, and exam-oriented.
-- Prefer short paragraphs and focused bullets over long explanations.
-- If a useful diagram is obvious, include one simple Mermaid diagram. Otherwise write "Not applicable".
+- Keep the notes short and accurate.
+- Focus on the main ideas only.
 - Generate exactly {num_questions} quiz questions.
-- Mix MCQ and short-answer questions.
-- Keep every quiz question answerable from the notes you produced.
+- Keep every quiz question answerable from the notes.
+- Do not invent facts.
 
-Return the response in this exact format:
+Return this exact format:
 
 ### NOTES
 ## Summary
-Write 1-2 short paragraphs covering the main theme and key subtopics.
+Write 1 short paragraph.
 
 ## Topic Breakdown
-- **Subtopic name**: 2-4 sentences explaining what it is, how it works, and why it matters.
+- **Subtopic**: 1-3 short sentences.
 
 ## Key Concepts
-- **Concept name**: Short definition and why it matters.
+- **Concept**: Short definition.
 
 ## Important Facts
-- Short bullet facts worth remembering.
-
-## Examples / Applications
-- Real examples or use cases from the source, or "Not applicable".
-
-## Formulas / Diagrams (if applicable)
-- Important formulas, steps, or relationships, or "Not applicable".
-
-## Visual Diagram (if applicable)
-- One valid Mermaid block or "Not applicable".
+- 4-6 short bullets.
 
 ## Quick Revision
-- 6-10 short bullets for revision.
+- 5-7 short bullets.
 
 ### QUIZ
 [
@@ -53,8 +42,8 @@ Write 1-2 short paragraphs covering the main theme and key subtopics.
 ]
 
 Rules:
-- Return only the two sections shown above.
-- The quiz section must contain valid JSON only.
+- Return only the two sections above.
+- The quiz section must be valid JSON only.
 
 Lecture material:
 {text}

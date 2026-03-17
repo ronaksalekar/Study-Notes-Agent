@@ -22,7 +22,7 @@ def _load_prompt_template(name: str) -> str:
 def build_notes_and_quiz_chain():
     template = _load_prompt_template("notes_and_quiz_prompt.txt")
     prompt = PromptTemplate(input_variables=["text", "num_questions"], template=template)
-    llm = build_gemini_chat_model("GEMINI_NOTES_MODEL", temperature=0.2)
+    llm = build_gemini_chat_model("GEMINI_NOTES_MODEL", temperature=0.1, max_tokens=1200)
     return prompt | llm | StrOutputParser()
 
 

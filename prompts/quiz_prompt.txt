@@ -1,5 +1,5 @@
-You are a teacher creating revision questions.
-Based on the study notes below, generate exactly {num_questions} quiz questions in this JSON format:
+You are a teacher creating a short revision quiz.
+Based on the notes below, generate exactly {num_questions} concise questions in this JSON format:
 
 [
   {{
@@ -17,7 +17,8 @@ Based on the study notes below, generate exactly {num_questions} quiz questions 
 
 Requirements:
 - Mix MCQ and short-answer questions.
-- Keep the questions answerable from the notes.
+- Keep the wording short and direct.
+- Keep questions answerable from the notes.
 - Return only valid JSON.
 
 Study notes:

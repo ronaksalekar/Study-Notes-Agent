@@ -9,12 +9,21 @@ from agent.model_config import build_gemini_chat_model
 
 
 PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
-DEFAULT_MAX_CHUNKS_PER_BATCH = 3
-DEFAULT_MAX_CHARS_PER_BATCH = 6000
+DIRECT_NOTES_MAX_CHARS = 32000
+DEFAULT_MAX_CHUNKS_PER_BATCH = 6
+DEFAULT_MAX_CHARS_PER_BATCH = 14000
 
 
 def _load_prompt_template(name: str) -> str:
     return (PROMPTS_DIR / name).read_text(encoding="utf-8")
+
+
+def _join_chunks_text(chunks: list) -> str:
+    return "\n\n".join(chunk.page_content.strip() for chunk in chunks if chunk.page_content.strip())
+
+
+def can_generate_notes_directly(raw_text: str) -> bool:
+    return len(raw_text) <= DIRECT_NOTES_MAX_CHARS
 
 
 def _build_chunk_batches(
@@ -50,9 +59,13 @@ def _build_chunk_batches(
 
 
 def estimate_notes_request_count(chunks: list) -> int:
-    batches = _build_chunk_batches(chunks)
-    if not batches:
+    raw_text = _join_chunks_text(chunks)
+    if not raw_text:
         return 0
+    if can_generate_notes_directly(raw_text):
+        return 1
+
+    batches = _build_chunk_batches(chunks)
     if len(batches) == 1:
         return 1
     return len(batches) + 1
@@ -61,25 +74,26 @@ def estimate_notes_request_count(chunks: list) -> int:
 def build_notes_chunk_chain():
     template = _load_prompt_template("notes_chunk_prompt.txt")
     prompt = PromptTemplate(input_variables=["text"], template=template)
-    llm = build_gemini_chat_model("GEMINI_NOTES_MODEL", temperature=0.1)
+    llm = build_gemini_chat_model("GEMINI_NOTES_MODEL", temperature=0.0, max_tokens=450)
     return prompt | llm | StrOutputParser()
 
 
 def build_notes_chain():
     template = _load_prompt_template("notes_prompt.txt")
     prompt = PromptTemplate(input_variables=["text"], template=template)
-    llm = build_gemini_chat_model("GEMINI_NOTES_MODEL", temperature=0.2)
+    llm = build_gemini_chat_model("GEMINI_NOTES_MODEL", temperature=0.1, max_tokens=900)
     return prompt | llm | StrOutputParser()
 
 
 def generate_notes(chain, chunks: list) -> str:
-    batches = _build_chunk_batches(chunks)
-    if not batches:
+    raw_text = _join_chunks_text(chunks)
+    if not raw_text:
         raise ValueError("The input document is empty after loading.")
 
-    if len(batches) == 1:
-        return chain.invoke({"text": batches[0]}).strip()
+    if can_generate_notes_directly(raw_text):
+        return chain.invoke({"text": raw_text}).strip()
 
+    batches = _build_chunk_batches(chunks)
     chunk_chain = build_notes_chunk_chain()
     chunk_extractions = []
 

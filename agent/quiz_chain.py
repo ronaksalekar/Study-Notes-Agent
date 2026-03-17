@@ -36,18 +36,18 @@ def _extract_json(raw: str) -> str:
 def recommend_quiz_count(text: str) -> int:
     word_count = len(text.split())
     if word_count <= 1200:
-        return 5
+        return 3
     if word_count <= 3000:
-        return 8
+        return 5
     if word_count <= 7000:
-        return 10
-    return 12
+        return 6
+    return 8
 
 
 def build_quiz_chain():
     template = _load_prompt_template("quiz_prompt.txt")
     prompt = PromptTemplate(input_variables=["notes", "num_questions"], template=template)
-    llm = build_gemini_chat_model("GEMINI_QUIZ_MODEL", temperature=0.7)
+    llm = build_gemini_chat_model("GEMINI_QUIZ_MODEL", temperature=0.1, max_tokens=700)
     return prompt | llm | StrOutputParser()
 
 

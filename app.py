@@ -14,7 +14,7 @@ from youtube_transcript_api import YouTubeTranscriptApi
 
 from agent.combined_chain import build_notes_and_quiz_chain, generate_notes_and_quiz
 from agent.loader import load_document
-from agent.model_config import get_gemini_api_key, is_gemini_quota_error, parse_gemini_quota_error
+from agent.model_config import get_gemini_api_key, is_gemini_model_not_found_error, is_gemini_quota_error, parse_gemini_model_not_found_error, parse_gemini_quota_error
 from agent.notes_chain import build_notes_chain, estimate_notes_request_count, generate_notes
 from agent.quiz_chain import build_quiz_chain, generate_quiz, recommend_quiz_count
 
@@ -29,7 +29,7 @@ VISUAL_DIAGRAM_SECTION_PATTERN = re.compile(
     re.IGNORECASE,
 )
 FREE_TIER_WARNING_THRESHOLD = 10
-COMBINED_GENERATION_MAX_CHARS = 24000
+COMBINED_GENERATION_MAX_CHARS = 36000
 
 
 def can_use_combined_generation(raw_text: str) -> bool:
@@ -80,6 +80,15 @@ def format_quota_error(error: Exception, estimated_requests: int | None = None) 
         "Wait for quota to reset, use a billed Gemini key, or switch `GEMINI_MODEL`, `GEMINI_NOTES_MODEL`, or `GEMINI_QUIZ_MODEL` to another model available on your account."
     )
     return " ".join(message_parts)
+
+
+def format_model_not_found_error(error: Exception) -> str:
+    details = parse_gemini_model_not_found_error(error)
+    model_name = details.get("model_name") or "the configured Gemini model"
+    return (
+        f"Gemini model `{model_name}` is not available for this API. "
+        "Update `.env` to a supported model such as `gemini-2.5-flash-lite` or another model enabled on your account."
+    )
 
 
 st.set_page_config(
@@ -675,6 +684,8 @@ if run:
     except Exception as exc:
         if is_gemini_quota_error(exc):
             st.error(format_quota_error(exc, estimated_requests=estimated_requests))
+        elif is_gemini_model_not_found_error(exc):
+            st.error(format_model_not_found_error(exc))
         else:
             st.error(f"Generation failed: {exc}")
 
@@ -733,6 +744,8 @@ if notes_result or quiz_result:
             )
 
 st.markdown("</div>", unsafe_allow_html=True)
+
+
 
 
 
